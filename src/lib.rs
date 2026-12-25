@@ -16,10 +16,10 @@ use std::{
 
 use axum::{
     Router,
-    extract::DefaultBodyLimit,
+    extract::{DefaultBodyLimit, Request, State},
     http::{HeaderValue, header},
-    middleware,
-    response::Response,
+    middleware::{self, Next},
+    response::{IntoResponse, Redirect, Response},
     routing::{delete, get, post},
 };
 use sqlx::SqlitePool;
@@ -116,6 +116,29 @@ pub fn human_size(bytes: i64) -> String {
     format!("{n:.1} TB")
 }
 
+/// Cloudflare answers on plain http too, and a password typed there would
+/// travel unencrypted.
+async fn force_https(State(app): State<App>, req: Request, next: Next) -> Response {
+    if !app.config.is_https() {
+        return next.run(req).await;
+    }
+    let plain = req
+        .headers()
+        .get("x-forwarded-proto")
+        .is_some_and(|v| v == "http");
+    let mut res = if plain {
+        let path = req.uri().path_and_query().map_or("/", |p| p.as_str());
+        Redirect::permanent(&format!("{}{path}", app.config.public_url)).into_response()
+    } else {
+        next.run(req).await
+    };
+    res.headers_mut().insert(
+        header::STRICT_TRANSPORT_SECURITY,
+        HeaderValue::from_static("max-age=31536000"),
+    );
+    res
+}
+
 async fn default_headers(mut res: Response) -> Response {
     let headers = res.headers_mut();
     for (name, value) in [
@@ -180,5 +203,6 @@ pub fn router(app: App) -> Router {
             auth::check_origin,
         ))
         .layer(middleware::map_response(default_headers))
+        .layer(middleware::from_fn_with_state(app.clone(), force_https))
         .with_state(app)
 }

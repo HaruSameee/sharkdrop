@@ -596,3 +596,18 @@ async fn startup_removes_only_orphans() {
     assert!(s.app.tmp_path(&id).exists());
     assert!(!s.app.tmp_path("sorphan").exists());
 }
+
+#[tokio::test]
+async fn plain_http_is_sent_to_https() {
+    let s = Server::new().await;
+    let req = Request::get("/login?m=bye")
+        .header("x-forwarded-proto", "http")
+        .body(Body::empty())
+        .unwrap();
+    let answer = s.raw(req).await;
+    assert_eq!(answer.status, StatusCode::PERMANENT_REDIRECT);
+    assert_eq!(answer.header("location"), format!("{ORIGIN}/login?m=bye"));
+    let normal = s.get(&Client::default(), "/login").await;
+    assert_eq!(normal.status, StatusCode::OK);
+    assert!(!normal.header("strict-transport-security").is_empty());
+}
