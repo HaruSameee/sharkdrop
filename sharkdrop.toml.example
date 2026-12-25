@@ -1,0 +1,23 @@
+# 外から見えるURL。末尾のスラッシュなし
+public_url = "https://f.example.com"
+
+# Cloudflare Tunnel など、手前のプロキシからだけ届くアドレスにする。
+# CF-Connecting-IP を信用するので、直接インターネットに出さないこと
+bind = "127.0.0.1:8095"
+
+# ファイル、サムネイル、DB をすべてここに置く
+data_dir = "/srv/sharkdrop"
+
+site_name = "sharkdrop"
+
+# 招待した人の初期容量。管理画面で個別に変えられる
+default_quota_mb = 20480
+
+# 1ファイルの上限
+max_file_mb = 20480
+
+# 空きがこれを切るアップロードは断る
+min_free_mb = 10240
+
+# 分割アップロードの1回分。Cloudflare Free/Pro の上限（100MB）より小さくする
+chunk_mb = 32

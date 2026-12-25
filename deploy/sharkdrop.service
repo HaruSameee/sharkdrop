@@ -1,0 +1,45 @@
+[Unit]
+Description=sharkdrop file host
+After=network.target
+# Without the data disk the service stays down instead of filling the system disk.
+RequiresMountsFor=/srv/sharkdrop
+
+[Service]
+User=sharkdrop
+Group=sharkdrop
+ExecStart=/usr/local/bin/sharkdrop serve -c /etc/sharkdrop/sharkdrop.toml
+Restart=on-failure
+RestartSec=3
+UMask=0077
+MemoryMax=3G
+TasksMax=128
+
+ProtectSystem=strict
+ReadWritePaths=/srv/sharkdrop
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged
+# It only ever talks to cloudflared on this machine.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target
