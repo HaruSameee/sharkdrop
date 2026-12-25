@@ -77,3 +77,9 @@ Cloudflare Tunnel の `ingress` に、最後の `http_status:404` より前に�
 cargo test
 cargo clippy --all-targets
 ```
+
+## ライセンス
+
+Copyright 2026 HRSM
+
+[Apache License 2.0](LICENSE)

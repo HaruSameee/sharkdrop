@@ -3,6 +3,7 @@ name = "sharkdrop"
 version = "0.1.0"
 edition = "2024"
 description = "Invite-only file host with ShareX uploads and Discord embeds"
+license = "Apache-2.0"
 publish = false
 
 [dependencies]
