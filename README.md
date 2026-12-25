@@ -29,7 +29,7 @@ cargo build --release
 
 ## サーバーに置く
 
-`deploy/sharkdrop.service` は専用ユーザー `sharkdrop` で動かす systemd ユニット。
+`deploy/` に、専用ユーザー `sharkdrop` で動かす systemd ユニットと、本番（f.aynm.dev）の設定がある。
 
 | 置き場所 | 中身 |
 |---|---|
